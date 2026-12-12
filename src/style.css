@@ -1,0 +1,497 @@
+@import 'tailwindcss';
+
+/* Catppuccin (https://catppuccin.com, MIT), its four flavours as runtime
+   variables; Frappé is the default. Tailwind colours point at them, so
+   `bg-panel` follows whichever theme is active. Colours that carry text are
+   Catppuccin's own, nudged in lightness only where needed to reach 4.5:1 on
+   every surface they sit on. */
+html[data-theme='latte'] {
+  --bg: #eff1f5;
+  --panel: #e6e9ef;
+  --panel-2: #f7f8fa;
+  --card: #f7f8fa;
+  --rail: #dce0e8;
+  --rail-ink: #4c4f69;
+  --rail-ink-dim: #606277;
+  --rail-active: rgba(136, 57, 239, 0.12);
+  --line: #bcc0cc;
+  --line-soft: #ccd0da;
+  --ink: #4c4f69;
+  --ink-dim: #595c73;
+  --ink-faint: #64677d;
+  --gold: #7822e9;
+  --gold-deep: #793fce;
+  --on-accent: #eff1f5;
+  --violet: #1e5fe1;
+  --teal: #19727c;
+  --green: #35772d;
+  --amber: #a94a19;
+  --bad: #ce0f39;
+  --wash: rgba(136, 57, 239, 0.08);
+  --active: rgba(136, 57, 239, 0.12);
+  --active-line: rgba(136, 57, 239, 0.5);
+  --shadow: rgba(76, 79, 105, 0.14);
+  --add: rgba(64, 160, 43, 0.24);
+  --del: rgba(210, 15, 57, 0.2);
+  color-scheme: light;
+}
+:root,
+html[data-theme='frappe'] {
+  --bg: #303446;
+  --panel: #292c3c;
+  --panel-2: #393d50;
+  --card: #393d50;
+  --rail: #232634;
+  --rail-ink: #c6d0f5;
+  --rail-ink-dim: #949cbb;
+  --rail-active: rgba(202, 158, 230, 0.16);
+  --line: #51576d;
+  --line-soft: #414559;
+  --ink: #c6d0f5;
+  --ink-dim: #b5bfe2;
+  --ink-faint: #a1a8c3;
+  --gold: #ca9ee6;
+  --gold-deep: #babbf1;
+  --on-accent: #232634;
+  --violet: #8caaee;
+  --teal: #81c8be;
+  --green: #a6d189;
+  --amber: #e5c890;
+  --bad: #ea9193;
+  --wash: rgba(202, 158, 230, 0.08);
+  --active: rgba(202, 158, 230, 0.16);
+  --active-line: rgba(202, 158, 230, 0.5);
+  --shadow: rgba(0, 0, 0, 0.36);
+  --add: rgba(166, 209, 137, 0.24);
+  --del: rgba(231, 130, 132, 0.2);
+  color-scheme: dark;
+}
+html[data-theme='macchiato'] {
+  --bg: #24273a;
+  --panel: #1e2030;
+  --panel-2: #2d3145;
+  --card: #2d3145;
+  --rail: #181926;
+  --rail-ink: #cad3f5;
+  --rail-ink-dim: #939ab7;
+  --rail-active: rgba(198, 160, 246, 0.16);
+  --line: #494d64;
+  --line-soft: #363a4f;
+  --ink: #cad3f5;
+  --ink-dim: #b8c0e0;
+  --ink-faint: #939ab7;
+  --gold: #c6a0f6;
+  --gold-deep: #b7bdf8;
+  --on-accent: #181926;
+  --violet: #8aadf4;
+  --teal: #8bd5ca;
+  --green: #a6da95;
+  --amber: #eed49f;
+  --bad: #ed8796;
+  --wash: rgba(198, 160, 246, 0.08);
+  --active: rgba(198, 160, 246, 0.16);
+  --active-line: rgba(198, 160, 246, 0.5);
+  --shadow: rgba(0, 0, 0, 0.36);
+  --add: rgba(166, 218, 149, 0.24);
+  --del: rgba(237, 135, 150, 0.2);
+  color-scheme: dark;
+}
+html[data-theme='mocha'] {
+  --bg: #1e1e2e;
+  --panel: #181825;
+  --panel-2: #282839;
+  --card: #282839;
+  --rail: #11111b;
+  --rail-ink: #cdd6f4;
+  --rail-ink-dim: #9399b2;
+  --rail-active: rgba(203, 166, 247, 0.16);
+  --line: #45475a;
+  --line-soft: #313244;
+  --ink: #cdd6f4;
+  --ink-dim: #bac2de;
+  --ink-faint: #9399b2;
+  --gold: #cba6f7;
+  --gold-deep: #b4befe;
+  --on-accent: #11111b;
+  --violet: #89b4fa;
+  --teal: #94e2d5;
+  --green: #a6e3a1;
+  --amber: #f9e2af;
+  --bad: #f38ba8;
+  --wash: rgba(203, 166, 247, 0.08);
+  --active: rgba(203, 166, 247, 0.16);
+  --active-line: rgba(203, 166, 247, 0.5);
+  --shadow: rgba(0, 0, 0, 0.36);
+  --add: rgba(166, 227, 161, 0.24);
+  --del: rgba(243, 139, 168, 0.2);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-card: var(--card);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-ink-dim: var(--rail-ink-dim);
+  --color-rail-active: var(--rail-active);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-ink-faint: var(--ink-faint);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-on-accent: var(--on-accent);
+  --color-violet: var(--violet);
+  --color-teal: var(--teal);
+  --color-green: var(--green);
+  --color-amber: var(--amber);
+  --color-bad: var(--bad);
+  --color-wash: var(--wash);
+  --color-active: var(--active);
+  --color-active-line: var(--active-line);
+  --radius-r: 10px;
+}
+
+/* Type. Both faces ship with the app (src/main.ts), so every engine sets the
+   same letters: left to the system, WebKitGTK would take fontconfig's
+   aliases for the names below (Palatino becomes a Ghostscript clone). The
+   scale is the handful of sizes the UI uses; everything else is derived. */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+  --text-2xs: 11px;
+  --text-2xs--line-height: 1.45;
+  --text-xs: 12px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 13px;
+  --text-sm--line-height: 1.5;
+  --text-base: 14px;
+  --text-base--line-height: 1.55;
+  --text-md: 15px;
+  --text-md--line-height: 1.55;
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-base text-ink antialiased;
+    font-optical-sizing: auto;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 6px;
+    border: 2px solid var(--bg);
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--active-line);
+    outline-offset: 2px;
+  }
+}
+
+/* A few repeated building blocks, kept as classes so templates stay readable. */
+/* The one look for a chosen toggle, chip or segment: a soft accent edge, the
+   selected fill, full-strength text. Lists mark the open item with an accent
+   edge instead; choice cards with an accent border. */
+@utility chosen {
+  border-color: var(--active-line);
+  background: var(--active);
+  color: var(--ink);
+}
+
+@layer components {
+  /* Buttons, one-line fields and dropdowns share two heights, 36px and
+     (with -sm) 28px, so a row of them lines up. A button's label never
+     wraps: a row that runs out of room wraps its buttons instead. */
+  .btn {
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line px-3.5 text-sm font-medium text-ink transition-colors hover:border-active-line hover:bg-wash;
+  }
+  .btn-primary {
+    @apply border-gold-deep bg-gold text-on-accent hover:bg-gold-deep hover:text-on-accent;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-ink-dim hover:text-ink;
+  }
+  .btn-sm {
+    @apply h-7 gap-1.5 px-2.5 text-xs;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-panel-2 px-3 py-2 text-ink placeholder:text-ink-faint focus:border-active-line focus:outline-none;
+  }
+  input.field {
+    @apply h-9 py-0;
+  }
+  input.field-sm {
+    @apply h-7 rounded-md px-2 text-xs;
+  }
+  /* A field that reads as plain text until pointed at or typed in. */
+  .field-quiet {
+    @apply border-transparent bg-transparent hover:border-line focus:bg-panel-2;
+  }
+  /* Numbers are typed; the engine's spin arrows only crowd a small box. */
+  input[type='number'] {
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .dropdown {
+    @apply inline-flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-line bg-panel-2 px-3 text-ink transition-colors hover:border-active-line focus:border-active-line focus:outline-none disabled:cursor-default disabled:opacity-60;
+  }
+  .dropdown[aria-expanded='true'] {
+    @apply border-active-line;
+  }
+  .dropdown-sm {
+    @apply h-7 gap-1 rounded-md px-2 text-xs text-ink-dim;
+  }
+  /* The open list, in the top layer: the popover defaults (centred, padded)
+     undone, placed by the dropdown under or over its button. */
+  .dropdown-list {
+    @apply fixed z-50 m-0 overflow-y-auto rounded-lg border border-line bg-panel p-1 text-sm text-ink shadow-2xl;
+    inset: auto;
+    max-width: min(28rem, calc(100vw - 32px));
+  }
+  .dropdown-option {
+    @apply flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-1.5;
+  }
+  .dropdown-option.active {
+    @apply bg-wash;
+  }
+  .dropdown-option.chosen {
+    @apply text-gold;
+  }
+  .dropdown-option.chosen::after {
+    content: '✓';
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium text-ink-dim;
+  }
+  .panel {
+    @apply rounded-r border border-line-soft bg-panel;
+  }
+  /* A text box that grows with what's typed (where the engine supports it;
+     elsewhere it keeps its rows and scrolls). */
+  .field-grow {
+    field-sizing: content;
+    @apply max-h-80 min-h-[2.4em] resize-y;
+  }
+  /* An open-ended progress bar: a stripe running along the top. */
+  .loading-bar {
+    background: linear-gradient(90deg, transparent, var(--color-gold), transparent) 0 0 / 40% 100% no-repeat;
+    animation: loading-run 1.1s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-bar {
+      animation: none;
+      background: var(--color-gold);
+      opacity: 0.6;
+    }
+  }
+  @keyframes loading-run {
+    from {
+      background-position: -40% 0;
+    }
+    to {
+      background-position: 140% 0;
+    }
+  }
+  /* Dialogs fade in, their panel rising a little, whether their code was
+     already loaded or has just arrived. */
+  .dialog-backdrop {
+    animation: dialog-fade 140ms ease-out;
+  }
+  .dialog-panel {
+    animation: dialog-rise 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dialog-backdrop,
+    .dialog-panel {
+      animation: none;
+    }
+  }
+  @keyframes dialog-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+  .chip {
+    @apply rounded-full border border-line px-2.5 py-1 text-xs text-ink-dim hover:border-active-line hover:text-ink;
+  }
+  .spin {
+    @apply inline-block size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent;
+  }
+  /* The book's own words (its title, a chapter's) are set in the serif;
+     the app's headings in the sans. */
+  .h-serif {
+    @apply font-serif tracking-tight;
+  }
+  .h-ui {
+    @apply font-sans font-semibold tracking-tight;
+  }
+  /* A part of a settings group: a step under the group's own title. */
+  .h-sub {
+    @apply font-sans text-sm font-semibold tracking-tight text-ink;
+  }
+}
+
+/* The manuscript grows with its text, so the page scrolls as one with room
+   below the last line; an engine without field-sizing fills the column and
+   scrolls inside instead. */
+.manuscript {
+  flex: 1 0 auto;
+}
+@supports (field-sizing: content) {
+  .manuscript {
+    field-sizing: content;
+    flex: none;
+    padding-bottom: 30vh;
+  }
+}
+
+/* The copies of the manuscript behind it: one carries the marks, the other
+   (with dialogue slanted or tinted) the words themselves. Both wrap exactly
+   as the textarea does. Unhinted advances keep a leaned line as wide as an
+   upright one; hinted, Chromium rounds the two differently. */
+.manuscript,
+.manuscript-mirror,
+.manuscript-text {
+  text-rendering: geometricPrecision;
+}
+.manuscript-mirror,
+.manuscript-text {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+@supports (field-sizing: content) {
+  .manuscript-mirror,
+  .manuscript-text {
+    padding-bottom: 30vh;
+  }
+}
+/* With the words drawn by the copy, the textarea keeps only its caret,
+   selection and spellcheck. */
+.manuscript.under {
+  color: transparent;
+  caret-color: var(--ink);
+}
+.manuscript.under::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+}
+/* The upright face leaned (src/lib/upright.ts): a real italic is narrower
+   and would wrap apart from the textarea. */
+.slant-said .said {
+  font-family: 'Sagaloom Upright', var(--font-serif);
+  font-style: oblique;
+  font-synthesis-style: auto;
+}
+.tint-said .said {
+  color: color-mix(in srgb, var(--gold) 45%, var(--ink));
+}
+/* Search matches, the current one stronger. */
+.find-mark {
+  color: transparent;
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+  border-radius: 2px;
+}
+.find-mark.found-mark {
+  background: color-mix(in srgb, var(--gold) 60%, transparent);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+/* The passage a suggestion is for, while it's open. */
+.target-mark {
+  color: transparent;
+  background: color-mix(in srgb, var(--teal) 12%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--teal) 70%, transparent);
+  border-radius: 2px;
+}
+/* What was just put in, for a few seconds. */
+.recent-mark {
+  color: transparent;
+  background: color-mix(in srgb, var(--teal) 24%, transparent);
+  border-radius: 2px;
+}
+/* A passage with a margin note. */
+.note-mark {
+  color: transparent;
+  background: color-mix(in srgb, var(--teal) 16%, transparent);
+  border-radius: 2px;
+}
+/* A name the bible knows: a faint dotted underline, and a card on hover. */
+.name-mark {
+  color: transparent;
+  pointer-events: auto;
+  text-decoration: underline dotted color-mix(in srgb, var(--gold) 45%, transparent);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.3em;
+}
+.issue-mark {
+  color: transparent;
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  text-decoration: underline wavy var(--amber);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.3em;
+  border-radius: 2px;
+}
+/* Something in the prose to look at again (an echo, a filter word): a quiet
+   underline, and what it is on hover. */
+.prose-mark {
+  color: transparent;
+  background: transparent;
+  pointer-events: auto;
+  text-decoration: underline solid color-mix(in srgb, var(--violet) 55%, transparent);
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.32em;
+}
+.prose-mark.speaker-mark {
+  text-decoration-style: dashed;
+}
+/* A line that doesn't sound like who says it. */
+.voice-mark {
+  color: transparent;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+  border-radius: 2px;
+}
+
+/* Word diff in suggestions. */
+.diff ins {
+  background: var(--add);
+  text-decoration: none;
+  border-radius: 3px;
+}
+.diff del {
+  background: var(--del);
+  color: var(--ink-dim);
+  border-radius: 3px;
+}

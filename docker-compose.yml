@@ -1,0 +1,39 @@
+# Sagaloom, self-hosted.
+#
+#   docker compose up -d                     # talk to Ollama running on the host
+#   docker compose --profile ollama up -d    # also run Ollama in a container
+#
+# Then open http://localhost:4321. Books and settings live in the
+# `sagaloom-data` volume (or bind-mount an existing data folder: its books/
+# and settings.json are read as-is).
+
+services:
+  sagaloom:
+    build: .
+    image: sagaloom:latest
+    ports:
+      - '4321:4321'
+    volumes:
+      - sagaloom-data:/data
+    environment:
+      # Ollama on the Docker host by default; with the `ollama` profile use
+      # http://ollama:11434 instead. Settings › Connection can override it.
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      # Without a password there is no login. Set one before exposing this
+      # beyond a network you trust.
+      SAGALOOM_PASSWORD: ${SAGALOOM_PASSWORD:-}
+      SAGALOOM_USER: ${SAGALOOM_USER:-sagaloom}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.16@sha256:910d0d8107b538fb0894e63163eb195de0cc7aefcbc666dc62d3b18f71124592
+    profiles: ['ollama']
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  sagaloom-data:
+  ollama-models:

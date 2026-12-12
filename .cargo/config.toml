@@ -1,0 +1,9 @@
+[registry]
+# Hold back crate versions published less than a week ago, like pnpm's
+# minimumReleaseAge.
+global-min-publish-age = "7 days"
+
+[env]
+# Where `cargo test` writes the TypeScript types generated from the book's
+# Rust types (crates/sagaloom-core/src/domain).
+TS_RS_EXPORT_DIR = { value = "src/lib/generated", relative = true }

@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 140,
+  "singleQuote": true,
+  "ignorePatterns": ["dist", "target", "src-tauri/gen", "src-tauri/icons", "pnpm-lock.yaml", "src/lib/generated"]
+}

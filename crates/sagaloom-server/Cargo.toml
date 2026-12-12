@@ -1,0 +1,23 @@
+[package]
+name = "sagaloom-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "sagaloom-server"
+path = "src/main.rs"
+
+[dependencies]
+sagaloom-core.workspace = true
+axum.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+base64 = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
+tower.workspace = true

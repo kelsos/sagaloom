@@ -1,0 +1,35 @@
+# Rust
+/target/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Node / frontend
+node_modules/
+/dist/
+*.tsbuildinfo
+.vite/
+
+# Local data from running the server (books + settings.json hold API keys)
+/data/
+/books/
+settings.json
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.swp
+
+# Env
+.env
+.env.*
+!.env.example
+
+# End-to-end test output
+/e2e/.data/
+/test-results/
+/playwright-report/
+
+# Local tool settings and worktrees
+.claude/

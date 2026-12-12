@@ -1,0 +1,58 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "description": "Hardened updates, by hand: nothing newer than 7 days, exact pins, digests for actions and images. Renovate opens no pull request on its own: every update, security fixes too, waits on the Dependency Dashboard until it is ticked. No schedule is set on purpose.",
+  "dependencyDashboard": true,
+  "dependencyDashboardApproval": true,
+  "configMigration": false,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes skip the cooldown and are labelled, but still wait for a tick on the dashboard.",
+    "dependencyDashboardApproval": true,
+    "labels": ["security"]
+  },
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "rangeStrategy": "pin",
+  "semanticCommits": "enabled",
+  "postUpdateOptions": ["pnpmDedupe"],
+  "packageRules": [
+    {
+      "description": "Keep the 7-day cooldown everywhere, overriding shorter preset defaults.",
+      "matchDatasources": ["npm", "crate", "docker", "github-tags", "github-releases", "github-digest"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "The Tauri JS packages must stay on the same minor as the Rust crates.",
+      "groupName": "tauri",
+      "matchPackageNames": ["@tauri-apps/**", "tauri", "tauri-build", "tauri-plugin-*"]
+    },
+    {
+      "description": "oxlint, its type-aware companion and oxfmt release together.",
+      "groupName": "oxc tools",
+      "matchPackageNames": ["oxlint", "oxlint-tsgolint", "oxfmt"]
+    },
+    {
+      "groupName": "vue",
+      "matchPackageNames": ["vue", "vue-router", "pinia", "vue-tsc", "@vue/**", "@vitejs/plugin-vue"]
+    },
+    {
+      "groupName": "vite and vitest",
+      "matchPackageNames": ["vite", "vitest", "@tailwindcss/vite", "tailwindcss"]
+    },
+    {
+      "description": "Playwright's browsers are tied to its version.",
+      "groupName": "playwright",
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
+    },
+    {
+      "groupName": "rust web stack",
+      "matchDatasources": ["crate"],
+      "matchPackageNames": ["axum", "tower", "tower-http", "tokio", "hyper", "http-body-util", "reqwest"]
+    },
+    {
+      "groupName": "github actions",
+      "matchManagers": ["github-actions"]
+    }
+  ]
+}

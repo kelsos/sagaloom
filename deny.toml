@@ -1,0 +1,6 @@
+# `cargo deny check advisories`, run by .github/workflows/audit.yml.
+
+[advisories]
+ignore = [
+  { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained and has no fixed release. Only the server's day boundary for the word count uses it; replace it with jiff or time." },
+]

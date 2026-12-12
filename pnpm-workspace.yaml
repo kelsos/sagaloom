@@ -1,0 +1,18 @@
+# Supply-chain hardening for everyone who installs this repo, CI included,
+# regardless of their own global pnpm settings.
+
+# Only install releases at least 7 days old (in minutes), so a compromised
+# version has time to be caught and pulled before it reaches us.
+minimumReleaseAge: 10080
+
+# Fail if a package's publish provenance gets weaker than an earlier release
+# (for example, trusted publishing replaced by a plain token upload).
+trustPolicy: no-downgrade
+
+# Dependencies of dependencies may only come from the registry, never from
+# git repositories or tarball URLs.
+blockExoticSubdeps: true
+
+# Install scripts don't run unless listed here, and an unlisted one fails the
+# install instead of being skipped silently.
+strictDepBuilds: true

@@ -1,0 +1,76 @@
+name: Audit
+
+# Known vulnerabilities in the dependencies and the image. Runs on changes,
+# and once a month for advisories published since: a release can turn
+# vulnerable without a commit. Monthly at most, on purpose.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 1 * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  rust:
+    name: Rust crates (cargo deny)
+    # Pull requests are checked wherever they come from; a fork's own pushes
+    # and schedules aren't.
+    if: github.event_name == 'pull_request' || github.repository == 'kelsos/sagaloom'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Ignored advisories, each with its reason, are in deny.toml.
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check advisories
+
+  npm:
+    name: npm packages (pnpm audit)
+    if: github.event_name == 'pull_request' || github.repository == 'kelsos/sagaloom'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      # The packages that end up in the UI. Build and test tools never reach
+      # a browser, so their advisories go through Renovate instead.
+      - run: pnpm audit --prod
+
+  image:
+    name: Image (trivy)
+    if: github.event_name == 'pull_request' || github.repository == 'kelsos/sagaloom'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: sagaloom:audit
+          cache-from: type=gha
+      # The server binary is built with cargo auditable, so trivy reads its
+      # crates as well as the base image's packages.
+      - name: Scan the image
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress sagaloom:audit

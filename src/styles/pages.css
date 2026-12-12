@@ -1,0 +1,370 @@
+/* The paper in the Pages view, and the same text set for printing.
+
+   The flow's markup comes from src/lib/pages.ts. Everything inside
+   .pg-scaled is in paper pixels (96 to the inch) and scaled as one piece;
+   the controls around the paper are styled in their components. The
+   design's values arrive as --pg-* properties and data-* switches on the
+   paper (see paperVars and paperData). */
+
+/* Two boxes: .pg-scaled is the pages at full size and carries the scale;
+   .pg-paper around it takes the scaled size, so the full-size box never
+   widens the app on a small screen. */
+.pg-paper {
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.pg-scaled {
+  position: relative;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+/* ---------- sheets ---------- */
+
+.pg-sheet {
+  position: absolute;
+  top: 0;
+  width: var(--pg-page-w);
+  height: var(--pg-page-h);
+  overflow: hidden;
+  background: var(--pg-paper);
+  color: var(--pg-ink);
+
+  /* Shade toward the edges, as much as the design asks for. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 85% 75% at 50% 50%, transparent 60%, rgb(60 40 15 / calc(var(--pg-shade) * 1.6)));
+  }
+
+  /* The empty place opposite page 1. */
+  &.blank {
+    background: color-mix(in srgb, var(--bg) 75%, black);
+    box-shadow: inset 0 0 32px rgb(0 0 0 / 0.5);
+    &::after {
+      content: none;
+    }
+  }
+}
+
+[data-edges='on'] .pg-sheet:not(.blank) {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 12px 40px rgb(0 0 0 / 0.45);
+}
+
+/* Textures are drawn over the paper colour, faintly, so any tint shows through. */
+.pg-sheet:not(.blank)::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-texture='paper'] .pg-sheet:not(.blank)::before {
+  content: '';
+  opacity: 0.5;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(110 85 45 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(110 85 45 / 0.035) 0 1px, transparent 1px 5px);
+}
+[data-texture='linen'] .pg-sheet:not(.blank)::before {
+  content: '';
+  opacity: 0.55;
+  background-image:
+    repeating-linear-gradient(30deg, rgb(100 80 50 / 0.055) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-30deg, rgb(100 80 50 / 0.055) 0 1px, transparent 1px 4px);
+}
+[data-texture='vignette'] .pg-sheet:not(.blank)::before {
+  content: '';
+  background: radial-gradient(ellipse 110% 95% at 50% 45%, transparent 50%, rgb(90 60 20 / 0.3));
+}
+
+/* ---------- running heads and page numbers ---------- */
+
+.pg-head,
+.pg-folio {
+  position: absolute;
+  overflow: hidden;
+  font-family: var(--pg-face);
+  font-size: calc(var(--pg-size) * 0.75);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--pg-ink) 60%, transparent);
+}
+.pg-head {
+  top: calc(var(--pg-top) * 0.45);
+  inset-inline: var(--pg-outer);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.pg-folio {
+  font-variant-numeric: oldstyle-nums;
+  letter-spacing: 0.05em;
+
+  &.bottom-center {
+    bottom: calc(var(--pg-bottom) * 0.4);
+    inset-inline: 0;
+    text-align: center;
+  }
+  &.bottom-outer {
+    bottom: calc(var(--pg-bottom) * 0.4);
+  }
+  &.top-outer {
+    top: calc(var(--pg-top) * 0.4);
+  }
+}
+/* The outer edge is the right of a recto and the left of a verso. */
+.recto .pg-folio:is(.bottom-outer, .top-outer) {
+  right: var(--pg-outer);
+}
+.verso .pg-folio:is(.bottom-outer, .top-outer) {
+  left: var(--pg-outer);
+}
+
+/* ---------- the flow: each column is a page ---------- */
+
+.pg-flow {
+  position: absolute;
+  top: var(--pg-top);
+  left: 0;
+  width: var(--pg-text-w);
+  height: var(--pg-text-h);
+  column-width: var(--pg-text-w);
+  column-gap: var(--pg-gutter);
+  column-fill: auto;
+}
+
+/* Type, the same on screen and in print. */
+:is(.pg-flow, .pg-print) {
+  font-family: var(--pg-face);
+  font-size: var(--pg-size);
+  line-height: var(--pg-leading);
+  letter-spacing: var(--pg-tracking);
+  color: var(--pg-ink);
+  orphans: 2;
+  widows: 2;
+
+  & p {
+    margin: 0 0 var(--pg-para-space);
+    text-indent: var(--pg-indent);
+  }
+  & strong {
+    font-weight: 700;
+  }
+}
+[data-hyphens='on'] :is(.pg-flow, .pg-print),
+.pg-print[data-hyphens='on'] {
+  hyphens: auto;
+}
+/* Alignment is for the prose; breaks and notes keep their own. */
+[data-align='justify'] .pg-para {
+  text-align: justify;
+}
+[data-align='left'] .pg-para {
+  text-align: start;
+}
+.pg-para.first {
+  text-indent: 0;
+}
+
+.pg-break {
+  margin-block: 1.2em !important;
+  text-align: center;
+  text-indent: 0 !important;
+  letter-spacing: 0.3em;
+  color: color-mix(in srgb, var(--pg-accent) 80%, var(--pg-ink));
+
+  &.empty {
+    letter-spacing: normal;
+  }
+}
+.pg-unwritten {
+  text-indent: 0 !important;
+  font-style: italic;
+  opacity: 0.55;
+}
+
+/* ---------- the first words of a chapter ---------- */
+
+/* A drop cap reaches from the first line's cap height down to the baseline
+   of line --pg-cap-lines. A capital stands about 0.7 of its type size, so
+   the drop between those lines is scaled up by 1 / 0.7 to get there. */
+[data-first-line='dropcap'] .pg-para.first:not(.no-initial)::first-letter {
+  float: left;
+  margin: 0.04em 0.08em 0 0;
+  font-size: calc((var(--pg-cap-lines) - 1) * var(--pg-leading) * 1.43em + 1em);
+  line-height: 0.8;
+  color: var(--pg-accent);
+}
+[data-first-line='raised'] .pg-para.first:not(.no-initial)::first-letter {
+  margin-right: 0.03em;
+  font-size: 2.2em;
+  line-height: 1;
+  color: var(--pg-accent);
+}
+[data-first-line='smallcaps'] .pg-para.first::first-line {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- chapter headings ---------- */
+
+.pg-opening {
+  margin-bottom: 1.6em;
+  padding-top: var(--pg-sink);
+  text-align: center;
+  break-before: column;
+  break-after: avoid;
+
+  [data-opener-align='left'] & {
+    text-align: start;
+  }
+  [data-new-page='off'] .pg-flow & {
+    padding-top: 1.8em;
+    break-before: auto;
+  }
+
+  /* A picture book's spread marker: there, but not shown. */
+  &.unseen {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+}
+.pg-number {
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--pg-accent);
+}
+.pg-title {
+  margin: 0.5em 0 0;
+  font-size: 1.6em;
+  font-weight: 500;
+  line-height: 1.2;
+
+  [data-opener='modern'] & {
+    font-size: 2em;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  [data-opener='plain'] & {
+    font-size: 1.2em;
+    font-weight: 400;
+  }
+}
+.pg-ornament {
+  margin-top: 0.5em;
+  font-size: 1.1em;
+  letter-spacing: 0.3em;
+  color: var(--pg-accent);
+
+  [data-opener='ornament'] & {
+    font-size: 1.45em;
+  }
+}
+.pg-rule {
+  width: 3em;
+  height: 0;
+  margin: 0.65em auto;
+  border-top: 1px solid color-mix(in srgb, var(--pg-accent) 75%, transparent);
+
+  [data-opener-align='left'] & {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---------- pictures ---------- */
+
+.pg-art {
+  width: var(--pg-art-width);
+  margin: 0;
+  text-indent: 0;
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--pg-art-round);
+    rotate: var(--pg-art-turn);
+  }
+  & figcaption {
+    margin-top: 0.45em;
+    font-size: 0.72em;
+    line-height: 1.4;
+    text-align: center;
+    text-indent: 0;
+    color: color-mix(in srgb, var(--pg-ink) 65%, var(--pg-accent));
+  }
+
+  &.side-left {
+    float: left;
+    margin: 0.2em var(--pg-art-gap) var(--pg-art-gap) 0;
+  }
+  &.side-right {
+    float: right;
+    margin: 0.2em 0 var(--pg-art-gap) var(--pg-art-gap);
+  }
+  &:is(.side-center, .side-full) {
+    margin: var(--pg-art-gap) auto;
+  }
+  /* Out to the paper's edges, through both side margins. */
+  &.side-bleed {
+    width: calc(100% + var(--pg-inner) + var(--pg-outer));
+    margin: var(--pg-art-gap) calc(-1 * var(--pg-outer)) var(--pg-art-gap) calc(-1 * var(--pg-inner));
+  }
+
+  &:is(.shape-circle, .shape-ellipse) img,
+  &.shape-circle {
+    border-radius: 50%;
+  }
+  &.framed img {
+    padding: 0.35em;
+    background: rgb(255 255 255 / 0.45);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--pg-accent) 55%, transparent),
+      0 2px 8px rgb(0 0 0 / 0.15);
+  }
+  &.selected img {
+    outline: 2px solid var(--violet);
+    outline-offset: 3px;
+  }
+}
+
+/* ---------- printing ----------
+   A printer can't follow columns, so printing puts the same markup in a
+   plain block and lets @page rules (printPageCss) break the pages. */
+
+.pg-print {
+  display: none;
+}
+@media print {
+  body.printing {
+    overflow: visible;
+    background: #fff;
+
+    & #app {
+      display: none !important;
+    }
+    & .pg-print {
+      display: block;
+      background: #fff;
+    }
+  }
+  .pg-print {
+    & .pg-opening {
+      break-before: page;
+    }
+    & .pg-chapter:first-child .pg-opening {
+      break-before: avoid;
+    }
+    & .pg-art.side-bleed {
+      width: 100%;
+      margin: var(--pg-art-gap) 0;
+    }
+  }
+}

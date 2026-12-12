@@ -1,0 +1,5 @@
+# The exact Rust release for local builds and CI. Renovate updates it.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
